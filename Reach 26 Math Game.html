@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reach 26 — Math Puzzle Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cream: '#FAF9F6',
+                        ink: '#18181B',
+                        tile: '#FFFFFF',
+                        accent: '#22C55E',
+                        'accent-light': '#86EFAC',
+                        success: '#16A34A',
+                        warning: '#D97706',
+                        danger: '#DC2626'
+                    },
+                    boxShadow: {
+                        'tactile': '0 4px 0 0 rgba(24, 24, 27, 0.14)',
+                        'tactile-sm': '0 2px 0 0 rgba(24, 24, 27, 0.14)',
+                        'tactile-accent': '0 4px 0 0 #16A34A',
+                        'tactile-danger': '0 4px 0 0 #B91C1C',
+                        'tactile-success': '0 4px 0 0 #15803D',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Theme Variables: Easy (Default Off-White & Light Green) */
+        :root {
+            --bg-page: #FAF9F6;
+            --bg-header: rgba(250, 249, 246, 0.92);
+            --bg-card: #FFFFFF;
+            --bg-tile: #FAF9F6;
+            --bg-pill: rgba(220, 252, 231, 0.85);
+            --border-subtle: rgba(187, 247, 208, 0.9);
+            --border-tile: #BBF7D0;
+            --text-primary: #18181B;
+            --text-secondary: #52525B;
+            --text-muted: #71717A;
+            --accent-main: #4ADE80;
+            --accent-hover: #22C55E;
+            --accent-text: #052E16;
+            --accent-badge-text: #15803D;
+            --slot-bg: rgba(240, 253, 244, 0.55);
+            --slot-border: #86EFAC;
+            --slot-filled-bg: #FFFFFF;
+            --btn-sec-bg: #FFFFFF;
+            --shadow-accent: #16A34A;
+        }
+
+        /* Medium Theme: Deeper Sage/Stone & Forest Green */
+        body.theme-medium {
+            --bg-page: #E6ECE7;
+            --bg-header: rgba(223, 233, 225, 0.94);
+            --bg-card: #F2F6F3;
+            --bg-tile: #E1EAE3;
+            --bg-pill: #D0E2D5;
+            --border-subtle: #A7C4B0;
+            --border-tile: #8DB399;
+            --text-primary: #132218;
+            --text-secondary: #2D4536;
+            --text-muted: #4A6654;
+            --accent-main: #16A34A;
+            --accent-hover: #15803D;
+            --accent-text: #FFFFFF;
+            --accent-badge-text: #14532D;
+            --slot-bg: rgba(208, 226, 213, 0.5);
+            --slot-border: #689F7A;
+            --slot-filled-bg: #F8FBF9;
+            --btn-sec-bg: #F8FBF9;
+            --shadow-accent: #14532D;
+        }
+
+        /* Hard Theme: Deep Dark Slate-Moss & Rich Emerald */
+        body.theme-hard {
+            --bg-page: #142119;
+            --bg-header: rgba(18, 30, 23, 0.94);
+            --bg-card: #1C2E23;
+            --bg-tile: #132018;
+            --bg-pill: #22382B;
+            --border-subtle: #2F4F3C;
+            --border-tile: #375C46;
+            --text-primary: #ECFDF5;
+            --text-secondary: #A7F3D0;
+            --text-muted: #6EE7B7;
+            --accent-main: #10B981;
+            --accent-hover: #059669;
+            --accent-text: #022C22;
+            --accent-badge-text: #6EE7B7;
+            --slot-bg: rgba(19, 32, 24, 0.7);
+            --slot-border: #3B6E52;
+            --slot-filled-bg: #243B2D;
+            --btn-sec-bg: #243B2D;
+            --shadow-accent: #047857;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .themed-header {
+            background-color: var(--bg-header);
+            border-color: var(--border-subtle);
+        }
+
+        .themed-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .themed-tile {
+            background-color: var(--bg-tile);
+            border-color: var(--border-tile);
+            color: var(--text-primary);
+        }
+
+        .themed-btn-sec {
+            background-color: var(--btn-sec-bg);
+            border-color: var(--border-tile);
+            color: var(--text-primary);
+        }
+
+        .themed-accent-btn {
+            background-color: var(--accent-main);
+            color: var(--accent-text);
+            border-color: var(--shadow-accent);
+            box-shadow: 0 4px 0 0 var(--shadow-accent);
+        }
+        .themed-accent-btn:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        .themed-badge {
+            background-color: var(--accent-main);
+            color: var(--accent-text);
+            border-color: var(--shadow-accent);
+        }
+
+        /* Red accent state during incorrect answer shake (overrides Easy, Medium & Hard) */
+        body.error-accent {
+            background-color: #FEF2F2 !important;
+        }
+        body.theme-hard.error-accent {
+            background-color: #2B1114 !important;
+        }
+        body.error-accent #app-header {
+            background-color: rgba(254, 242, 242, 0.94) !important;
+            border-color: #FECACA !important;
+        }
+        body.theme-hard.error-accent #app-header {
+            background-color: rgba(43, 17, 20, 0.94) !important;
+            border-color: #7F1D1D !important;
+        }
+        body.error-accent #header-badge {
+            background-color: #EF4444 !important;
+            color: #FFFFFF !important;
+            border-color: #DC2626 !important;
+        }
+        body.error-accent #board-card {
+            border-color: #EF4444 !important;
+            background-color: #FFF5F5 !important;
+        }
+        body.theme-hard.error-accent #board-card {
+            border-color: #EF4444 !important;
+            background-color: #381519 !important;
+        }
+        body.error-accent #target-26-box {
+            background-color: #EF4444 !important;
+            color: #FFFFFF !important;
+            border-color: #B91C1C !important;
+        }
+        body.error-accent #equals-sign {
+            color: #EF4444 !important;
+        }
+        body.error-accent #btn-submit {
+            background-color: #EF4444 !important;
+            color: #FFFFFF !important;
+            border-color: #B91C1C !important;
+            box-shadow: 0 4px 0 0 #B91C1C !important;
+        }
+
+        /* Tactile button press effect */
+        .btn-tactile {
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-tactile:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 0 rgba(24, 24, 27, 0.14);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes celebratePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        @keyframes timerUrgent {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        .animate-celebrate {
+            animation: celebratePulse 0.5s ease-in-out 2;
+        }
+
+        .animate-timer-urgent {
+            animation: timerUrgent 0.6s ease-in-out infinite;
+        }
+
+        /* Drag-over visual cue */
+        .slot-drag-over {
+            border-color: var(--accent-main) !important;
+            background-color: var(--bg-pill) !important;
+            transform: scale(1.08);
+        }
+
+        /* Confetti canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased theme-easy">
+    <!-- Confetti Overlay -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==================== ENTRY SCREEN ==================== -->
+    <section id="entry-screen" class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-8">
+        <div class="themed-card w-full max-w-md rounded-3xl border-2 p-6 sm:p-8 shadow-xl transition-all duration-300">
+            <!-- Top Row: Title & Settings Trigger -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-2.5">
+                    <span class="themed-badge inline-flex items-center justify-center w-10 h-10 rounded-xl border font-mono font-extrabold text-base shadow-xs">26</span>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">Reach 26</h1>
+                        <p class="text-xs font-medium opacity-70 mt-1">Timed Mental Math Challenge</p>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-entry-settings" aria-label="Open Settings"
+                    class="themed-btn-sec btn-tactile flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold shadow-tactile-sm cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </button>
+            </div>
+
+            <!-- Player Name Input -->
+            <div class="mb-5">
+                <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider opacity-75 mb-2">
+                    Player Name
+                </label>
+                <input id="input-player-name" type="text" maxlength="20" placeholder="Enter your name..."
+                    class="themed-tile w-full px-4 py-3 rounded-2xl border-2 font-semibold text-base focus:outline-none focus:ring-4 focus:ring-emerald-400/25 transition" />
+            </div>
+
+            <!-- Level Selection -->
+            <div class="mb-6">
+                <span class="block text-xs font-bold uppercase tracking-wider opacity-75 mb-2">
+                    Select Difficulty
+                </span>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-diff="easy"
+                        class="diff-btn btn-tactile py-3 px-2 rounded-2xl border-2 flex flex-col items-center justify-center cursor-pointer transition">
+                        <span class="font-extrabold text-sm sm:text-base">Easy</span>
+                        <span class="font-mono text-xs opacity-75 mt-0.5">3 Min</span>
+                    </button>
+
+                    <button type="button" data-diff="medium"
+                        class="diff-btn btn-tactile py-3 px-2 rounded-2xl border-2 flex flex-col items-center justify-center cursor-pointer transition">
+                        <span class="font-extrabold text-sm sm:text-base">Medium</span>
+                        <span class="font-mono text-xs opacity-75 mt-0.5">4 Min</span>
+                    </button>
+
+                    <button type="button" data-diff="hard"
+                        class="diff-btn btn-tactile py-3 px-2 rounded-2xl border-2 flex flex-col items-center justify-center cursor-pointer transition">
+                        <span class="font-extrabold text-sm sm:text-base">Hard</span>
+                        <span class="font-mono text-xs opacity-75 mt-0.5">5 Min</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Rule Summary -->
+            <div class="themed-tile rounded-2xl border p-3.5 mb-6 text-xs leading-relaxed opacity-85">
+                Place <strong class="font-mono font-bold">+</strong>, <strong class="font-mono font-bold">−</strong>, <strong class="font-mono font-bold">×</strong>, or <strong class="font-mono font-bold">÷</strong> between 4 fixed numbers to reach <strong>26</strong> using PEMDAS. You get <strong>3 chances</strong> per equation before the timer runs out.
+            </div>
+
+            <!-- Ready to Begin CTA -->
+            <button type="button" id="btn-ready-begin"
+                class="themed-accent-btn btn-tactile w-full py-4 px-6 rounded-2xl border font-extrabold text-base sm:text-lg tracking-tight cursor-pointer">
+                Ready to begin?
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <div id="game-screen" class="hidden min-h-screen flex-col justify-between">
+        <!-- Header -->
+        <header id="app-header" class="themed-header w-full border-b backdrop-blur-md sticky top-0 z-30 transition-colors">
+            <div class="max-w-3xl mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+                <!-- Left: Help Button & Player Name -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-help" aria-label="How to Play" class="themed-btn-sec flex items-center gap-1.5 text-xs sm:text-sm font-semibold border px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span class="hidden sm:inline">Rules</span>
+                    </button>
+                    <div class="hidden md:flex flex-col">
+                        <span id="header-player-name" class="text-xs font-bold leading-tight truncate max-w-[100px]">Player</span>
+                        <span id="header-diff-label" class="text-[10px] font-bold uppercase tracking-wider opacity-70">Easy</span>
+                    </div>
+                </div>
+
+                <!-- Center: Title & Countdown Timer -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <span id="header-badge" class="themed-badge inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg border font-mono font-extrabold text-xs sm:text-sm tracking-tight shadow-xs transition-colors">26</span>
+                        <h1 class="text-base sm:text-xl font-extrabold tracking-tight">Reach 26</h1>
+                    </div>
+
+                    <!-- Live Countdown Timer Pill -->
+                    <div id="timer-pill" class="themed-tile flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border-2 font-mono font-extrabold text-sm sm:text-base transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+                        <span id="timer-display">03:00</span>
+                    </div>
+                </div>
+
+                <!-- Right: Chances, Score & Streak -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div id="chances-box" class="themed-tile flex flex-col items-end px-2 sm:px-2.5 py-1.5 rounded-xl border transition-colors">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-rose-500">Chances</span>
+                        <div id="stat-chances" class="flex items-center gap-0.5 text-[11px] sm:text-xs leading-none mt-0.5" aria-label="3 chances remaining">
+                            <span>❤️</span><span>❤️</span><span>❤️</span>
+                        </div>
+                    </div>
+                    <div class="themed-tile flex flex-col items-end px-2 sm:px-2.5 py-1.5 rounded-xl border">
+                        <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-600">Solved</span>
+                        <span id="stat-score" class="font-mono font-bold text-xs sm:text-sm leading-none mt-0.5">0</span>
+                    </div>
+                    <div class="hidden sm:flex themed-tile flex-col items-end px-2.5 py-1.5 rounded-xl border">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-500">Streak</span>
+                        <div class="flex items-center gap-1 leading-none mt-0.5">
+                            <span class="text-xs">🔥</span>
+                            <span id="stat-streak" class="font-mono font-bold text-sm">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Arena -->
+        <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 sm:py-8 flex flex-col items-center justify-center gap-5 sm:gap-7">
+            
+            <!-- Status / Toast Banner -->
+            <div id="status-banner" class="w-full max-w-xl min-h-[42px] flex items-center justify-center">
+                <div id="status-pill" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 text-center">
+                    Place operators between the fixed numbers to reach 26
+                </div>
+            </div>
+
+            <!-- Equation Board Card -->
+            <section id="board-card" class="themed-card w-full border-2 rounded-3xl p-5 sm:p-8 shadow-sm transition-all duration-300">
+                <!-- Top Metadata Bar inside Card -->
+                <div class="flex items-center justify-between mb-5 text-xs font-semibold opacity-70">
+                    <span class="uppercase tracking-wider">Fixed Order • PEMDAS</span>
+                    <div class="flex items-center gap-3">
+                        <span id="chances-text" class="font-mono text-rose-500 font-bold">Chances: 3/3</span>
+                        <span id="puzzle-id" class="font-mono">Puzzle #1</span>
+                    </div>
+                </div>
+
+                <!-- Equation Row -->
+                <div id="equation-container" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 my-2">
+                    <!-- Num 1 -->
+                    <div id="num-0" class="themed-tile w-12 h-14 sm:w-16 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold shadow-inner">
+                        2
+                    </div>
+
+                    <!-- Slot 0 -->
+                    <button type="button" data-slot="0" aria-label="Operator slot 1"
+                        class="op-slot w-11 h-12 sm:w-14 sm:h-16 rounded-2xl border-2 border-dashed flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold transition-all cursor-pointer focus:outline-none">
+                    </button>
+
+                    <!-- Num 2 -->
+                    <div id="num-1" class="themed-tile w-12 h-14 sm:w-16 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold shadow-inner">
+                        3
+                    </div>
+
+                    <!-- Slot 1 -->
+                    <button type="button" data-slot="1" aria-label="Operator slot 2"
+                        class="op-slot w-11 h-12 sm:w-14 sm:h-16 rounded-2xl border-2 border-dashed flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold transition-all cursor-pointer focus:outline-none">
+                    </button>
+
+                    <!-- Num 3 -->
+                    <div id="num-2" class="themed-tile w-12 h-14 sm:w-16 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold shadow-inner">
+                        4
+                    </div>
+
+                    <!-- Slot 2 -->
+                    <button type="button" data-slot="2" aria-label="Operator slot 3"
+                        class="op-slot w-11 h-12 sm:w-14 sm:h-16 rounded-2xl border-2 border-dashed flex items-center justify-center font-mono text-2xl sm:text-3xl font-bold transition-all cursor-pointer focus:outline-none">
+                    </button>
+
+                    <!-- Num 4 -->
+                    <div id="num-3" class="themed-tile w-12 h-14 sm:w-16 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold shadow-inner">
+                        5
+                    </div>
+
+                    <!-- Equals & Target -->
+                    <div class="flex items-center gap-2 sm:gap-3 pl-1 sm:pl-2">
+                        <span id="equals-sign" class="font-mono text-2xl sm:text-3xl font-bold opacity-50 transition-colors">=</span>
+                        <div id="target-26-box" class="themed-badge w-14 h-14 sm:w-16 sm:h-20 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold shadow-md transition-colors">
+                            26
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Operator Palette (4 Symbols) -->
+            <section class="w-full max-w-md flex flex-col items-center gap-3">
+                <div class="grid grid-cols-4 gap-3 sm:gap-4 w-full">
+                    <button type="button" draggable="true" data-op="+" aria-label="Addition"
+                        class="op-btn themed-btn-sec btn-tactile h-16 sm:h-20 rounded-2xl border-2 shadow-tactile flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-mono text-3xl sm:text-4xl font-extrabold leading-none">+</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider opacity-70 mt-1">Add</span>
+                    </button>
+
+                    <button type="button" draggable="true" data-op="-" aria-label="Subtraction"
+                        class="op-btn themed-btn-sec btn-tactile h-16 sm:h-20 rounded-2xl border-2 shadow-tactile flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-mono text-3xl sm:text-4xl font-extrabold leading-none">−</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider opacity-70 mt-1">Sub</span>
+                    </button>
+
+                    <button type="button" draggable="true" data-op="*" aria-label="Multiplication"
+                        class="op-btn themed-btn-sec btn-tactile h-16 sm:h-20 rounded-2xl border-2 shadow-tactile flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-mono text-3xl sm:text-4xl font-extrabold leading-none">×</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider opacity-70 mt-1">Mult</span>
+                    </button>
+
+                    <button type="button" draggable="true" data-op="/" aria-label="Division"
+                        class="op-btn themed-btn-sec btn-tactile h-16 sm:h-20 rounded-2xl border-2 shadow-tactile flex flex-col items-center justify-center cursor-pointer">
+                        <span class="font-mono text-3xl sm:text-4xl font-extrabold leading-none">÷</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider opacity-70 mt-1">Div</span>
+                    </button>
+                </div>
+                <p class="text-xs opacity-70 text-center">
+                    Tip: Drag symbols into any box in any order, drag between boxes, or tap a box and choose a symbol
+                </p>
+            </section>
+
+            <!-- Primary & Utility Controls -->
+            <section class="w-full max-w-lg flex flex-col gap-3">
+                <!-- Submit / Next Puzzle Primary Action -->
+                <div class="flex gap-3">
+                    <button type="button" id="btn-submit"
+                        class="themed-accent-btn btn-tactile flex-1 py-3.5 px-6 rounded-2xl border font-extrabold text-base transition cursor-pointer">
+                        Check Answer
+                    </button>
+                    <button type="button" id="btn-next"
+                        class="hidden themed-accent-btn btn-tactile flex-1 py-3.5 px-6 rounded-2xl border font-extrabold text-base transition cursor-pointer">
+                        Next Puzzle →
+                    </button>
+                </div>
+
+                <!-- Secondary Tools: Clear, Hint, Show Solution -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" id="btn-clear"
+                        class="themed-btn-sec btn-tactile py-2.5 px-3 rounded-xl border font-semibold text-xs sm:text-sm shadow-tactile-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        Clear
+                    </button>
+
+                    <button type="button" id="btn-hint"
+                        class="themed-btn-sec btn-tactile py-2.5 px-3 rounded-xl border font-semibold text-xs sm:text-sm shadow-tactile-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                        Hint
+                    </button>
+
+                    <button type="button" id="btn-solve"
+                        class="themed-btn-sec btn-tactile py-2.5 px-3 rounded-xl border font-semibold text-xs sm:text-sm shadow-tactile-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        Solution
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="w-full py-3.5 text-center text-xs opacity-60">
+            Standard Order of Operations (× and ÷ before + and −) • Every puzzle is verified solvable
+        </footer>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4">
+        <div class="themed-card rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 animate-pop">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-xl font-extrabold tracking-tight">Settings</h2>
+                <button type="button" id="btn-close-settings" class="themed-tile w-8 h-8 rounded-full border flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="themed-tile rounded-2xl border p-4 flex items-center justify-between">
+                <div>
+                    <span class="font-bold text-sm block">Sound Effects & Clock Tick</span>
+                    <span class="text-xs opacity-70">Chimes, feedback & 10s countdown tick</span>
+                </div>
+                <button type="button" id="btn-toggle-audio" role="switch" aria-checked="true"
+                    class="relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none">
+                    <span id="audio-toggle-knob"
+                        class="pointer-events-none inline-block h-7 w-7 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out translate-x-6"></span>
+                </button>
+            </div>
+
+            <button type="button" id="btn-done-settings" class="themed-accent-btn btn-tactile mt-6 w-full py-3 rounded-2xl border font-extrabold text-sm cursor-pointer">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4">
+        <div class="themed-card rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-2 animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="themed-badge w-7 h-7 rounded-lg border font-mono font-bold text-xs flex items-center justify-center">26</span>
+                    <h2 class="text-xl font-extrabold">How to Play</h2>
+                </div>
+                <button id="btn-close-help" class="themed-tile w-8 h-8 rounded-full border flex items-center justify-center font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3.5 text-sm opacity-90 leading-relaxed">
+                <p>
+                    Your goal is to make as many equations equal <strong>26</strong> as possible before time runs out!
+                </p>
+
+                <div class="themed-tile border rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-start gap-2.5">
+                        <span class="font-bold text-emerald-500">1.</span>
+                        <span><strong>Fixed Order:</strong> The four numbers cannot be moved or rearranged.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="font-bold text-emerald-500">2.</span>
+                        <span><strong>Flexible Placement:</strong> Drag and drop <code class="font-mono font-bold px-1 py-0.5 rounded border">+</code>, <code class="font-mono font-bold px-1 py-0.5 rounded border">−</code>, <code class="font-mono font-bold px-1 py-0.5 rounded border">×</code>, or <code class="font-mono font-bold px-1 py-0.5 rounded border">÷</code> into any slot in any order, or drag symbols between slots.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="font-bold text-emerald-500">3.</span>
+                        <span><strong>3 Chances per Puzzle:</strong> You have 3 attempts per puzzle. Running out reveals the answer and advances to the next puzzle.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="font-bold text-emerald-500">4.</span>
+                        <span><strong>Order of Operations:</strong> Standard PEMDAS applies—multiplication and division happen <em>before</em> addition and subtraction.</span>
+                    </div>
+                </div>
+
+                <div class="themed-tile border rounded-2xl p-3.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-500 block mb-1">Example</span>
+                    <div class="font-mono text-base font-bold flex items-center justify-center gap-1.5 py-1">
+                        <span>2</span>
+                        <span class="themed-badge px-2 py-0.5 rounded-md">×</span>
+                        <span>3</span>
+                        <span class="themed-badge px-2 py-0.5 rounded-md">+</span>
+                        <span>4</span>
+                        <span class="themed-badge px-2 py-0.5 rounded-md">×</span>
+                        <span>5</span>
+                        <span>= 26</span>
+                    </div>
+                    <p class="text-xs opacity-75 text-center mt-1">(2 × 3) + (4 × 5) = 6 + 20 = 26</p>
+                </div>
+            </div>
+
+            <button id="btn-start-playing" class="themed-accent-btn btn-tactile mt-6 w-full py-3 rounded-2xl border font-extrabold text-sm cursor-pointer">
+                Got it, back to game!
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== END OF GAME STATS MODAL ==================== -->
+    <div id="gameover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/70 backdrop-blur-sm p-4">
+        <div class="themed-card rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 animate-pop text-center">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl themed-badge border-2 font-mono font-extrabold text-2xl mb-3 shadow-md">
+                26
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Time's Up!</h2>
+            <p class="text-sm opacity-75 mt-1">
+                Great effort, <strong id="end-player-name" class="font-bold">Player</strong> • <span id="end-diff-label" class="uppercase font-bold text-xs">Easy</span> Mode
+            </p>
+
+            <!-- New High Score Banner -->
+            <div id="new-highscore-badge" class="hidden mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-500 text-xs font-extrabold uppercase tracking-wider">
+                <span>🏆</span> New High Score!
+            </div>
+
+            <!-- 3-Column Stats Overview -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 my-6">
+                <div class="themed-tile rounded-2xl border-2 p-3 sm:p-4 flex flex-col items-center justify-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-70">Solved</span>
+                    <span id="end-solved" class="font-mono text-2xl sm:text-3xl font-extrabold text-emerald-500 mt-1">0</span>
+                </div>
+
+                <div class="themed-tile rounded-2xl border-2 p-3 sm:p-4 flex flex-col items-center justify-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-70">Accuracy</span>
+                    <span id="end-accuracy" class="font-mono text-2xl sm:text-3xl font-extrabold mt-1">100%</span>
+                </div>
+
+                <div class="themed-tile rounded-2xl border-2 p-3 sm:p-4 flex flex-col items-center justify-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-70">High Score</span>
+                    <span id="end-highscore" class="font-mono text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">0</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" id="btn-play-again"
+                    class="themed-accent-btn btn-tactile flex-1 py-3.5 px-5 rounded-2xl border font-extrabold text-sm sm:text-base cursor-pointer">
+                    Play Again
+                </button>
+                <button type="button" id="btn-main-menu"
+                    class="themed-btn-sec btn-tactile flex-1 py-3.5 px-5 rounded-2xl border font-bold text-sm sm:text-base shadow-tactile-sm cursor-pointer">
+                    Main Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Reach 26 — Core Game Engine, Web Audio Synthesizer & UI Controller
+         */
+        (() => {
+            // --- Constants & Configuration ---
+            const TARGET = 26;
+            const MAX_CHANCES = 3;
+            const OPERATORS = ['+', '-', '*', '/'];
+            const DISPLAY_MAP = {
+                '+': '+',
+                '-': '−',
+                '*': '×',
+                '/': '÷'
+            };
+            const DIFFICULTY_CONFIG = {
+                easy: { label: 'Easy', seconds: 180, themeClass: 'theme-easy' },
+                medium: { label: 'Medium', seconds: 240, themeClass: 'theme-medium' },
+                hard: { label: 'Hard', seconds: 300, themeClass: 'theme-hard' }
+            };
+
+            // --- Game State ---
+            const state = {
+                playerName: 'Player',
+                difficulty: 'easy',
+                audioEnabled: true,
+                timeRemaining: 180,
+                isGameRunning: false,
+                numbers: [2, 3, 4, 5],
+                slots: [null, null, null],
+                lockedSlots: [false, false, false],
+                activeSlot: null,
+                validSolutions: [],
+                chancesLeft: MAX_CHANCES,
+                puzzleCount: 0,
+                score: 0,
+                totalCheckAttempts: 0,
+                streak: 0,
+                isSolved: false,
+                isRoundOver: false,
+                usedHintOrSolution: false
+            };
+
+            let errorResetTimer = null;
+            let autoAdvanceTimer = null;
+            let countdownInterval = null;
+
+            // --- Web Audio API Synthesizer ---
+            let audioCtx = null;
+
+            function ensureAudioContext() {
+                if (!state.audioEnabled) return null;
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            }
+
+            const SoundFX = {
+                playPlace() {
+                    const ctx = ensureAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.075);
+                },
+                playCorrect() {
+                    const ctx = ensureAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        const start = now + i * 0.065;
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.16, start);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.3);
+                    });
+                },
+                playWrong() {
+                    const ctx = ensureAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(175, now);
+                    osc.frequency.linearRampToValueAtTime(115, now + 0.24);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.27);
+                },
+                playTick(secondsLeft) {
+                    const ctx = ensureAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    // Crisp woodblock-style tick that pitches slightly higher on final 3 seconds
+                    const baseFreq = secondsLeft <= 3 ? 1150 : 920;
+                    osc.frequency.setValueAtTime(baseFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.045);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                },
+                playGameOver() {
+                    const ctx = ensureAudioContext();
+                    if (!ctx) return;
+                    const now = ctx.currentTime;
+                    const notes = [659.25, 587.33, 523.25, 392.0]; // E5, D5, C5, G4
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        const start = now + i * 0.12;
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.16, start);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.36);
+                    });
+                }
+            };
+
+            // --- DOM References ---
+            const entryScreen = document.getElementById('entry-screen');
+            const gameScreen = document.getElementById('game-screen');
+            const inputPlayerName = document.getElementById('input-player-name');
+            const diffBtns = Array.from(document.querySelectorAll('.diff-btn'));
+            const btnReadyBegin = document.getElementById('btn-ready-begin');
+            const btnEntrySettings = document.getElementById('btn-entry-settings');
+
+            const settingsModal = document.getElementById('settings-modal');
+            const btnCloseSettings = document.getElementById('btn-close-settings');
+            const btnDoneSettings = document.getElementById('btn-done-settings');
+            const btnToggleAudio = document.getElementById('btn-toggle-audio');
+            const audioToggleKnob = document.getElementById('audio-toggle-knob');
+
+            const gameoverModal = document.getElementById('gameover-modal');
+            const btnPlayAgain = document.getElementById('btn-play-again');
+            const btnMainMenu = document.getElementById('btn-main-menu');
+
+            const elHeaderPlayerName = document.getElementById('header-player-name');
+            const elHeaderDiffLabel = document.getElementById('header-diff-label');
+            const elTimerPill = document.getElementById('timer-pill');
+            const elTimerDisplay = document.getElementById('timer-display');
+
+            const elNum = [
+                document.getElementById('num-0'),
+                document.getElementById('num-1'),
+                document.getElementById('num-2'),
+                document.getElementById('num-3')
+            ];
+            const elSlots = Array.from(document.querySelectorAll('.op-slot'));
+            const elOpBtns = Array.from(document.querySelectorAll('.op-btn'));
+            const elStatusPill = document.getElementById('status-pill');
+            const elBoardCard = document.getElementById('board-card');
+            const elPuzzleId = document.getElementById('puzzle-id');
+            const elChancesText = document.getElementById('chances-text');
+            const elStatChances = document.getElementById('stat-chances');
+            const elStatScore = document.getElementById('stat-score');
+            const elStatStreak = document.getElementById('stat-streak');
+
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnNext = document.getElementById('btn-next');
+            const btnClear = document.getElementById('btn-clear');
+            const btnHint = document.getElementById('btn-hint');
+            const btnSolve = document.getElementById('btn-solve');
+            const btnHelp = document.getElementById('btn-help');
+            const btnCloseHelp = document.getElementById('btn-close-help');
+            const btnStartPlaying = document.getElementById('btn-start-playing');
+            const helpModal = document.getElementById('help-modal');
+
+            // --- Difficulty Theme & Selection ---
+            function applyDifficultyTheme(diff) {
+                state.difficulty = diff;
+                document.body.classList.remove('theme-easy', 'theme-medium', 'theme-hard');
+                document.body.classList.add(DIFFICULTY_CONFIG[diff].themeClass);
+
+                diffBtns.forEach(btn => {
+                    const isSelected = btn.dataset.diff === diff;
+                    if (isSelected) {
+                        btn.classList.add('themed-accent-btn');
+                        btn.classList.remove('themed-tile', 'opacity-75');
+                    } else {
+                        btn.classList.remove('themed-accent-btn');
+                        btn.classList.add('themed-tile', 'opacity-75');
+                    }
+                });
+            }
+
+            diffBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyDifficultyTheme(btn.dataset.diff);
+                    SoundFX.playPlace();
+                });
+            });
+
+            // --- Settings & Audio Toggle ---
+            function syncAudioToggleUI() {
+                btnToggleAudio.setAttribute('aria-checked', String(state.audioEnabled));
+                if (state.audioEnabled) {
+                    btnToggleAudio.classList.remove('bg-zinc-400');
+                    btnToggleAudio.classList.add('bg-emerald-500');
+                    audioToggleKnob.classList.remove('translate-x-0');
+                    audioToggleKnob.classList.add('translate-x-6');
+                } else {
+                    btnToggleAudio.classList.remove('bg-emerald-500');
+                    btnToggleAudio.classList.add('bg-zinc-400');
+                    audioToggleKnob.classList.remove('translate-x-6');
+                    audioToggleKnob.classList.add('translate-x-0');
+                }
+            }
+
+            function openSettings() {
+                settingsModal.classList.remove('hidden');
+                settingsModal.classList.add('flex');
+            }
+            function closeSettings() {
+                settingsModal.classList.add('hidden');
+                settingsModal.classList.remove('flex');
+            }
+
+            btnEntrySettings.addEventListener('click', openSettings);
+            btnCloseSettings.addEventListener('click', closeSettings);
+            btnDoneSettings.addEventListener('click', closeSettings);
+            settingsModal.addEventListener('click', (e) => {
+                if (e.target === settingsModal) closeSettings();
+            });
+
+            btnToggleAudio.addEventListener('click', () => {
+                state.audioEnabled = !state.audioEnabled;
+                syncAudioToggleUI();
+                if (state.audioEnabled) {
+                    SoundFX.playPlace();
+                }
+            });
+
+            // --- Timer & Session Lifecycle ---
+            function formatTime(totalSeconds) {
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function updateTimerUI() {
+                elTimerDisplay.textContent = formatTime(state.timeRemaining);
+                if (state.timeRemaining <= 10 && state.timeRemaining > 0) {
+                    elTimerPill.classList.add('border-rose-500', 'text-rose-500', 'animate-timer-urgent');
+                } else {
+                    elTimerPill.classList.remove('border-rose-500', 'text-rose-500', 'animate-timer-urgent');
+                }
+            }
+
+            function stopTimer() {
+                if (countdownInterval) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                }
+            }
+
+            function startTimer() {
+                stopTimer();
+                state.timeRemaining = DIFFICULTY_CONFIG[state.difficulty].seconds;
+                updateTimerUI();
+
+                countdownInterval = setInterval(() => {
+                    if (!state.isGameRunning) return;
+                    state.timeRemaining = Math.max(0, state.timeRemaining - 1);
+                    updateTimerUI();
+
+                    if (state.timeRemaining > 0 && state.timeRemaining <= 10) {
+                        SoundFX.playTick(state.timeRemaining);
+                    }
+
+                    if (state.timeRemaining === 0) {
+                        endGameSession();
+                    }
+                }, 1000);
+            }
+
+            function startGameSession() {
+                ensureAudioContext();
+                const rawName = inputPlayerName.value.trim();
+                state.playerName = rawName || 'Player';
+                state.score = 0;
+                state.totalCheckAttempts = 0;
+                state.streak = 0;
+                state.puzzleCount = 0;
+                state.isGameRunning = true;
+
+                elHeaderPlayerName.textContent = state.playerName;
+                elHeaderDiffLabel.textContent = DIFFICULTY_CONFIG[state.difficulty].label;
+
+                entryScreen.classList.add('hidden');
+                gameoverModal.classList.add('hidden');
+                gameoverModal.classList.remove('flex');
+                gameScreen.classList.remove('hidden');
+                gameScreen.classList.add('flex');
+
+                startTimer();
+                startNewPuzzle(true);
+            }
+
+            function endGameSession() {
+                state.isGameRunning = false;
+                stopTimer();
+                if (autoAdvanceTimer) {
+                    clearTimeout(autoAdvanceTimer);
+                    autoAdvanceTimer = null;
+                }
+                clearErrorAccent();
+                elTimerPill.classList.remove('animate-timer-urgent');
+                SoundFX.playGameOver();
+
+                // Calculate accuracy
+                const accuracy = state.totalCheckAttempts === 0
+                    ? 100
+                    : Math.round((state.score / state.totalCheckAttempts) * 100);
+
+                // Retrieve & update persisted high score per difficulty
+                const storageKey = `reach26_highscore_${state.difficulty}`;
+                let prevHigh = 0;
+                try {
+                    prevHigh = parseInt(localStorage.getItem(storageKey) || '0', 10) || 0;
+                } catch (_) {}
+
+                const isNewHigh = state.score > prevHigh && state.score > 0;
+                const highScore = Math.max(prevHigh, state.score);
+                try {
+                    localStorage.setItem(storageKey, String(highScore));
+                } catch (_) {}
+
+                // Populate End-of-Game Stats Modal
+                document.getElementById('end-player-name').textContent = state.playerName;
+                document.getElementById('end-diff-label').textContent = DIFFICULTY_CONFIG[state.difficulty].label;
+                document.getElementById('end-solved').textContent = state.score;
+                document.getElementById('end-accuracy').textContent = `${accuracy}%`;
+                document.getElementById('end-highscore').textContent = highScore;
+
+                const newHighBadge = document.getElementById('new-highscore-badge');
+                if (isNewHigh) {
+                    newHighBadge.classList.remove('hidden');
+                    launchConfetti();
+                } else {
+                    newHighBadge.classList.add('hidden');
+                }
+
+                gameoverModal.classList.remove('hidden');
+                gameoverModal.classList.add('flex');
+            }
+
+            function returnToMainMenu() {
+                state.isGameRunning = false;
+                stopTimer();
+                if (autoAdvanceTimer) {
+                    clearTimeout(autoAdvanceTimer);
+                    autoAdvanceTimer = null;
+                }
+                clearErrorAccent();
+                gameoverModal.classList.add('hidden');
+                gameoverModal.classList.remove('flex');
+                gameScreen.classList.add('hidden');
+                gameScreen.classList.remove('flex');
+                entryScreen.classList.remove('hidden');
+            }
+
+            btnReadyBegin.addEventListener('click', startGameSession);
+            btnPlayAgain.addEventListener('click', startGameSession);
+            btnMainMenu.addEventListener('click', returnToMainMenu);
+
+            inputPlayerName.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    startGameSession();
+                }
+            });
+
+            // --- Math Evaluation Engine (Exact PEMDAS without eval) ---
+            function evaluateExpression(nums, ops) {
+                const values = [...nums];
+                const operators = [...ops];
+
+                let i = 0;
+                while (i < operators.length) {
+                    const op = operators[i];
+                    if (op === '*' || op === '/') {
+                        const left = values[i];
+                        const right = values[i + 1];
+                        if (op === '/' && right === 0) return null;
+                        const res = op === '*' ? left * right : left / right;
+                        values.splice(i, 2, res);
+                        operators.splice(i, 1);
+                    } else {
+                        i++;
+                    }
+                }
+
+                let total = values[0];
+                for (let j = 0; j < operators.length; j++) {
+                    if (operators[j] === '+') {
+                        total += values[j + 1];
+                    } else if (operators[j] === '-') {
+                        total -= values[j + 1];
+                    }
+                }
+
+                return total;
+            }
+
+            function findAllSolutions(nums) {
+                const solutions = [];
+                for (const op1 of OPERATORS) {
+                    for (const op2 of OPERATORS) {
+                        for (const op3 of OPERATORS) {
+                            const ops = [op1, op2, op3];
+                            const val = evaluateExpression(nums, ops);
+                            if (val !== null && Math.abs(val - TARGET) < 1e-9) {
+                                solutions.push(ops);
+                            }
+                        }
+                    }
+                }
+                return solutions;
+            }
+
+            function generatePuzzle() {
+                let attempts = 0;
+                while (attempts < 5000) {
+                    attempts++;
+                    const candidate = [
+                        Math.floor(Math.random() * 12) + 1,
+                        Math.floor(Math.random() * 12) + 1,
+                        Math.floor(Math.random() * 12) + 1,
+                        Math.floor(Math.random() * 12) + 1
+                    ];
+
+                    const solutions = findAllSolutions(candidate);
+                    if (solutions.length > 0) {
+                        const cleanSolution = solutions.find(ops => hasCleanIntermediates(candidate, ops));
+                        if (cleanSolution || attempts > 1000) {
+                            return { numbers: candidate, solutions };
+                        }
+                    }
+                }
+                return {
+                    numbers: [2, 3, 4, 5],
+                    solutions: [['*', '+', '*']]
+                };
+            }
+
+            function hasCleanIntermediates(nums, ops) {
+                const values = [...nums];
+                const operators = [...ops];
+                let i = 0;
+                while (i < operators.length) {
+                    const op = operators[i];
+                    if (op === '*' || op === '/') {
+                        if (op === '/' && values[i] % values[i + 1] !== 0) return false;
+                        const res = op === '*' ? values[i] * values[i + 1] : values[i] / values[i + 1];
+                        values.splice(i, 2, res);
+                        operators.splice(i, 1);
+                    } else {
+                        i++;
+                    }
+                }
+                return true;
+            }
+
+            function formatNumber(num) {
+                if (Number.isInteger(num)) return num.toString();
+                return Number(num.toFixed(2)).toString();
+            }
+
+            // --- Status Banner Helper ---
+            function setStatus(message, type = 'neutral') {
+                elStatusPill.textContent = message;
+                elStatusPill.style.backgroundColor = '';
+                elStatusPill.style.color = '';
+                elStatusPill.style.borderColor = '';
+                elStatusPill.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 text-center border ';
+                if (type === 'success') {
+                    elStatusPill.className += 'bg-emerald-500/20 text-emerald-500 border-emerald-500/40';
+                } else if (type === 'error') {
+                    elStatusPill.className += 'bg-rose-500/20 text-rose-500 border-rose-500/40';
+                } else if (type === 'warning') {
+                    elStatusPill.className += 'bg-amber-500/20 text-amber-500 border-amber-500/40';
+                } else {
+                    elStatusPill.style.backgroundColor = 'var(--bg-pill)';
+                    elStatusPill.style.color = 'var(--text-primary)';
+                    elStatusPill.style.borderColor = 'var(--border-tile)';
+                }
+            }
+
+            // --- Rendering & UI Sync ---
+            function render() {
+                state.numbers.forEach((n, idx) => {
+                    elNum[idx].textContent = n;
+                });
+
+                elPuzzleId.textContent = `Puzzle #${state.puzzleCount}`;
+                elStatScore.textContent = state.score;
+                elStatStreak.textContent = state.streak;
+
+                elChancesText.textContent = `Chances: ${state.chancesLeft}/${MAX_CHANCES}`;
+                let heartsHtml = '';
+                for (let i = 0; i < MAX_CHANCES; i++) {
+                    heartsHtml += i < state.chancesLeft
+                        ? '<span>❤️</span>'
+                        : '<span class="opacity-30 grayscale">🖤</span>';
+                }
+                elStatChances.innerHTML = heartsHtml;
+                elStatChances.setAttribute('aria-label', `${state.chancesLeft} of ${MAX_CHANCES} chances remaining`);
+
+                elSlots.forEach((slotEl, idx) => {
+                    const op = state.slots[idx];
+                    const isLocked = state.lockedSlots[idx];
+                    const isActive = !state.isSolved && !state.isRoundOver && state.activeSlot === idx;
+
+                    slotEl.textContent = op ? DISPLAY_MAP[op] : '';
+                    slotEl.draggable = Boolean(op && !isLocked && !state.isSolved && !state.isRoundOver);
+                    slotEl.style.backgroundColor = '';
+                    slotEl.style.borderColor = '';
+                    slotEl.style.color = '';
+
+                    let classes = 'op-slot w-11 h-12 sm:w-14 sm:h-16 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl sm:text-3xl font-extrabold transition-all cursor-pointer focus:outline-none ';
+
+                    if (state.isSolved) {
+                        classes += 'border-emerald-500 bg-emerald-500/20 text-emerald-500 shadow-sm ';
+                    } else if (state.isRoundOver) {
+                        classes += 'border-rose-500 bg-rose-500/15 text-rose-500 shadow-sm ';
+                    } else if (isLocked) {
+                        classes += 'border-amber-400 bg-amber-500/15 text-amber-500 shadow-sm ';
+                    } else if (op) {
+                        slotEl.style.backgroundColor = 'var(--slot-filled-bg)';
+                        slotEl.style.borderColor = isActive ? 'var(--accent-main)' : 'var(--border-tile)';
+                        slotEl.style.color = 'var(--text-primary)';
+                        classes += isActive
+                            ? 'ring-4 ring-emerald-400/25 shadow-tactile-sm '
+                            : 'shadow-tactile-sm ';
+                    } else {
+                        slotEl.style.backgroundColor = 'var(--slot-bg)';
+                        slotEl.style.borderColor = isActive ? 'var(--accent-main)' : 'var(--slot-border)';
+                        classes += isActive
+                            ? 'border-dashed ring-4 ring-emerald-400/25 '
+                            : 'border-dashed ';
+                    }
+
+                    slotEl.className = classes;
+                });
+
+                if (state.isSolved || state.isRoundOver) {
+                    btnSubmit.classList.add('hidden');
+                    btnNext.classList.remove('hidden');
+                } else {
+                    btnSubmit.classList.remove('hidden');
+                    btnNext.classList.add('hidden');
+                }
+            }
+
+            // --- Puzzle Lifecycle ---
+            function startNewPuzzle(isFirst = false) {
+                if (autoAdvanceTimer) {
+                    clearTimeout(autoAdvanceTimer);
+                    autoAdvanceTimer = null;
+                }
+                clearErrorAccent();
+
+                const puzzle = isFirst
+                    ? { numbers: [2, 3, 4, 5], solutions: findAllSolutions([2, 3, 4, 5]) }
+                    : generatePuzzle();
+
+                state.numbers = puzzle.numbers;
+                state.validSolutions = puzzle.solutions;
+                state.slots = [null, null, null];
+                state.lockedSlots = [false, false, false];
+                state.activeSlot = null;
+                state.chancesLeft = MAX_CHANCES;
+                state.isSolved = false;
+                state.isRoundOver = false;
+                state.usedHintOrSolution = false;
+                state.puzzleCount++;
+
+                elNum.forEach(el => {
+                    el.classList.remove('animate-pop');
+                    void el.offsetWidth;
+                    el.classList.add('animate-pop');
+                });
+
+                setStatus('Drag symbols into any box or select a box to reach 26');
+                render();
+            }
+
+            // --- Interaction Handlers ---
+            function placeOperatorInSlot(slotIdx, op, sourceSlotIdx = null) {
+                if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+                if (state.lockedSlots[slotIdx]) {
+                    setStatus('That slot was revealed by a hint and is locked!', 'warning');
+                    return;
+                }
+
+                if (sourceSlotIdx !== null && sourceSlotIdx !== slotIdx && !state.lockedSlots[sourceSlotIdx]) {
+                    const displacedOp = state.slots[slotIdx];
+                    state.slots[sourceSlotIdx] = displacedOp;
+                }
+
+                state.slots[slotIdx] = op;
+                state.activeSlot = slotIdx;
+                SoundFX.playPlace();
+
+                const slotEl = elSlots[slotIdx];
+                slotEl.classList.remove('animate-pop');
+                void slotEl.offsetWidth;
+                slotEl.classList.add('animate-pop');
+
+                render();
+            }
+
+            function handleWin(fromShowSolution = false) {
+                clearErrorAccent();
+                state.isSolved = true;
+                state.activeSlot = null;
+                if (!fromShowSolution) {
+                    state.score++;
+                    SoundFX.playCorrect();
+                    if (!state.usedHintOrSolution) {
+                        state.streak++;
+                        setStatus('Brilliant! You reached 26! 🎉', 'success');
+                    } else {
+                        setStatus('Solved! Target 26 reached!', 'success');
+                    }
+                    elBoardCard.classList.remove('animate-celebrate');
+                    void elBoardCard.offsetWidth;
+                    elBoardCard.classList.add('animate-celebrate');
+                    launchConfetti();
+                } else {
+                    state.streak = 0;
+                    setStatus('Solution revealed. Try the next puzzle!', 'warning');
+                }
+                render();
+            }
+
+            function handleOutOfChances() {
+                state.isRoundOver = true;
+                state.streak = 0;
+                state.activeSlot = null;
+                const solution = state.validSolutions[0];
+                state.slots = [...solution];
+                const eqText = `${state.numbers[0]} ${DISPLAY_MAP[solution[0]]} ${state.numbers[1]} ${DISPLAY_MAP[solution[1]]} ${state.numbers[2]} ${DISPLAY_MAP[solution[2]]} ${state.numbers[3]} = 26`;
+                setStatus(`Out of chances! Solution: ${eqText} — Next puzzle soon...`, 'error');
+                render();
+
+                autoAdvanceTimer = setTimeout(() => {
+                    if (state.isGameRunning) {
+                        startNewPuzzle(false);
+                    }
+                }, 2400);
+            }
+
+            function checkSubmission() {
+                if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+
+                if (state.slots.some(s => s === null)) {
+                    setStatus('Fill all 3 operator boxes before checking!', 'warning');
+                    triggerIncorrectFeedback();
+                    return;
+                }
+
+                state.totalCheckAttempts++;
+                const result = evaluateExpression(state.numbers, state.slots);
+                if (Math.abs(result - TARGET) < 1e-9) {
+                    handleWin();
+                } else {
+                    state.chancesLeft = Math.max(0, state.chancesLeft - 1);
+                    triggerIncorrectFeedback();
+
+                    if (state.chancesLeft === 0) {
+                        handleOutOfChances();
+                    } else {
+                        const chanceWord = state.chancesLeft === 1 ? 'chance' : 'chances';
+                        setStatus(`Equals ${formatNumber(result)}, not 26. ${state.chancesLeft} ${chanceWord} left!`, 'error');
+                        render();
+                    }
+                }
+            }
+
+            function clearErrorAccent() {
+                if (errorResetTimer) {
+                    clearTimeout(errorResetTimer);
+                    errorResetTimer = null;
+                }
+                document.body.classList.remove('error-accent');
+            }
+
+            function triggerIncorrectFeedback() {
+                SoundFX.playWrong();
+
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    try {
+                        navigator.vibrate([90, 45, 90]);
+                    } catch (_) {}
+                }
+
+                clearErrorAccent();
+                document.body.classList.add('error-accent');
+                errorResetTimer = setTimeout(() => {
+                    document.body.classList.remove('error-accent');
+                    errorResetTimer = null;
+                }, 900);
+
+                elBoardCard.classList.remove('animate-shake');
+                void elBoardCard.offsetWidth;
+                elBoardCard.classList.add('animate-shake');
+            }
+
+            // Slot Click & Drag-and-Drop
+            elSlots.forEach((slotEl, idx) => {
+                slotEl.addEventListener('click', () => {
+                    if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+                    if (state.lockedSlots[idx]) {
+                        setStatus('Hint slot is locked in place.', 'warning');
+                        return;
+                    }
+
+                    if (state.activeSlot === idx && state.slots[idx] !== null) {
+                        const currentOpIdx = OPERATORS.indexOf(state.slots[idx]);
+                        const nextOp = OPERATORS[(currentOpIdx + 1) % OPERATORS.length];
+                        placeOperatorInSlot(idx, nextOp);
+                    } else {
+                        state.activeSlot = idx;
+                        render();
+                    }
+                });
+
+                slotEl.addEventListener('dragstart', (e) => {
+                    const op = state.slots[idx];
+                    if (!op || state.lockedSlots[idx] || state.isSolved || state.isRoundOver) {
+                        e.preventDefault();
+                        return;
+                    }
+                    e.dataTransfer.setData('text/plain', op);
+                    e.dataTransfer.setData('application/x-slot-index', String(idx));
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                slotEl.addEventListener('dragenter', (e) => {
+                    e.preventDefault();
+                    if (!state.isSolved && !state.isRoundOver && !state.lockedSlots[idx]) {
+                        slotEl.classList.add('slot-drag-over');
+                    }
+                });
+
+                slotEl.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!state.isSolved && !state.isRoundOver && !state.lockedSlots[idx]) {
+                        slotEl.classList.add('slot-drag-over');
+                    }
+                });
+
+                slotEl.addEventListener('dragleave', () => {
+                    slotEl.classList.remove('slot-drag-over');
+                });
+
+                slotEl.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    slotEl.classList.remove('slot-drag-over');
+                    const op = e.dataTransfer.getData('text/plain');
+                    const fromSlotRaw = e.dataTransfer.getData('application/x-slot-index');
+                    const sourceSlotIdx = fromSlotRaw !== '' ? Number(fromSlotRaw) : null;
+
+                    if (OPERATORS.includes(op)) {
+                        placeOperatorInSlot(idx, op, sourceSlotIdx);
+                    }
+                });
+            });
+
+            // Operator Palette Buttons
+            elOpBtns.forEach(btn => {
+                const op = btn.dataset.op;
+
+                btn.addEventListener('click', () => {
+                    if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+
+                    if (state.activeSlot === null) {
+                        setStatus('Tap any operator box first, or drag a symbol straight into a box!', 'warning');
+                        return;
+                    }
+
+                    if (state.lockedSlots[state.activeSlot]) {
+                        setStatus('That box is locked by a hint. Tap another operator box first.', 'warning');
+                        return;
+                    }
+
+                    placeOperatorInSlot(state.activeSlot, op);
+                });
+
+                btn.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', op);
+                    e.dataTransfer.effectAllowed = 'copy';
+                });
+            });
+
+            // Control Buttons
+            btnSubmit.addEventListener('click', checkSubmission);
+            btnNext.addEventListener('click', () => startNewPuzzle(false));
+
+            btnClear.addEventListener('click', () => {
+                if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+                for (let i = 0; i < 3; i++) {
+                    if (!state.lockedSlots[i]) {
+                        state.slots[i] = null;
+                    }
+                }
+                SoundFX.playPlace();
+                clearErrorAccent();
+                setStatus('Cleared unlocked operator boxes.');
+                render();
+            });
+
+            btnHint.addEventListener('click', () => {
+                if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+
+                const compatible = state.validSolutions.find(sol =>
+                    sol.every((op, i) => !state.lockedSlots[i] || state.slots[i] === op)
+                ) || state.validSolutions[0];
+
+                const candidateIndices = [0, 1, 2].filter(
+                    i => !state.lockedSlots[i] && state.slots[i] !== compatible[i]
+                );
+
+                if (candidateIndices.length === 0) {
+                    state.slots = [...compatible];
+                    handleWin();
+                    return;
+                }
+
+                const chosenIdx = candidateIndices[0];
+                state.slots[chosenIdx] = compatible[chosenIdx];
+                state.lockedSlots[chosenIdx] = true;
+                state.usedHintOrSolution = true;
+                if (state.activeSlot === chosenIdx) {
+                    state.activeSlot = null;
+                }
+                SoundFX.playPlace();
+
+                setStatus(`Hint placed ${DISPLAY_MAP[compatible[chosenIdx]]} in slot ${chosenIdx + 1}.`, 'warning');
+                render();
+            });
+
+            btnSolve.addEventListener('click', () => {
+                if (!state.isGameRunning || state.isSolved || state.isRoundOver) return;
+                const solution = state.validSolutions[0];
+                state.slots = [...solution];
+                state.usedHintOrSolution = true;
+                handleWin(true);
+            });
+
+            // Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (!settingsModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeSettings();
+                    return;
+                }
+                if (!helpModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeHelp();
+                    return;
+                }
+                if (!state.isGameRunning) return;
+
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (state.isSolved || state.isRoundOver) {
+                        startNewPuzzle(false);
+                    } else {
+                        checkSubmission();
+                    }
+                    return;
+                }
+
+                if (state.isSolved || state.isRoundOver) return;
+
+                if (['+', '-', '*', '/'].includes(e.key)) {
+                    e.preventDefault();
+                    const targetIdx = state.activeSlot !== null ? state.activeSlot : 0;
+                    if (!state.lockedSlots[targetIdx]) {
+                        placeOperatorInSlot(targetIdx, e.key);
+                    }
+                } else if (e.key === 'x' || e.key === 'X') {
+                    e.preventDefault();
+                    const targetIdx = state.activeSlot !== null ? state.activeSlot : 0;
+                    if (!state.lockedSlots[targetIdx]) {
+                        placeOperatorInSlot(targetIdx, '*');
+                    }
+                } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                    e.preventDefault();
+                    if (state.activeSlot !== null && !state.lockedSlots[state.activeSlot]) {
+                        state.slots[state.activeSlot] = null;
+                        SoundFX.playPlace();
+                        render();
+                    }
+                } else if (e.key === 'ArrowRight') {
+                    state.activeSlot = state.activeSlot === null ? 0 : (state.activeSlot + 1) % 3;
+                    render();
+                } else if (e.key === 'ArrowLeft') {
+                    state.activeSlot = state.activeSlot === null ? 2 : (state.activeSlot + 2) % 3;
+                    render();
+                }
+            });
+
+            // Help Modal Handlers
+            function openHelp() {
+                helpModal.classList.remove('hidden');
+                helpModal.classList.add('flex');
+            }
+            function closeHelp() {
+                helpModal.classList.add('hidden');
+                helpModal.classList.remove('flex');
+            }
+            btnHelp.addEventListener('click', openHelp);
+            btnCloseHelp.addEventListener('click', closeHelp);
+            btnStartPlaying.addEventListener('click', closeHelp);
+            helpModal.addEventListener('click', (e) => {
+                if (e.target === helpModal) closeHelp();
+            });
+
+            // --- Lightweight Confetti Celebration ---
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            const ctx = confettiCanvas.getContext('2d');
+            let particles = [];
+            let animId = null;
+
+            function resizeCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function launchConfetti() {
+                const colors = ['#4ADE80', '#22C55E', '#86EFAC', '#10B981', '#FACC15'];
+                particles = [];
+                for (let i = 0; i < 38; i++) {
+                    particles.push({
+                        x: Math.random() * window.innerWidth,
+                        y: -12 - Math.random() * 140,
+                        vx: (Math.random() - 0.5) * 1.8,
+                        vy: Math.random() * 2.2 + 2.0,
+                        swayPhase: Math.random() * Math.PI * 2,
+                        swaySpeed: Math.random() * 0.05 + 0.02,
+                        size: Math.random() * 6 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * 360,
+                        vRot: (Math.random() - 0.5) * 7,
+                        alpha: 0.95
+                    });
+                }
+                if (animId) cancelAnimationFrame(animId);
+                animateConfetti();
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    p.swayPhase += p.swaySpeed;
+                    p.x += p.vx + Math.sin(p.swayPhase) * 0.7;
+                    p.y += p.vy;
+                    p.vy += 0.03;
+                    p.rotation += p.vRot;
+
+                    if (p.y > window.innerHeight * 0.75) {
+                        p.alpha -= 0.025;
+                    }
+
+                    if (p.alpha > 0 && p.y < window.innerHeight + 20) {
+                        active = true;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rotation * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                        ctx.restore();
+                    }
+                });
+                if (active) {
+                    animId = requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                }
+            }
+
+            // Initialize entry screen defaults on window load
+            window.onload = () => {
+                applyDifficultyTheme('easy');
+                syncAudioToggleUI();
+            };
+        })();
+    </script>
+</body>
+</html>
